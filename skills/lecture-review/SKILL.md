@@ -78,7 +78,7 @@ If the argument is ambiguous, ask the user what they meant.
 #### 2a: Read the PDF
 
 1. Read the selected PDF using **parallel dual-reader subagents** for speed and accuracy.
-   - First, determine the total page count of the PDF using Bash: `pdfinfo <file> | grep Pages`
+   - First, determine the total page count of the PDF using Bash: `pdfinfo <file> | grep Pages`. If `pdfinfo` is not available, fall back to `python3 -c "import fitz; print(fitz.open('<file>').page_count)"` or simply try reading the first 20 pages and check if more exist.
    - If the PDF is **20 pages or fewer**, read it directly with the Read tool (no subagent needed).
    - If the PDF is **over 20 pages**, split it into 20-page chunks. For **each chunk**, launch **two independent subagents** in parallel (all subagents for all chunks in a single message):
      - Each subagent should use `subagent_type: "general-purpose"` with `model: "haiku"`.
@@ -167,7 +167,7 @@ Each subagent's prompt should include:
    - Create the `teach-back/` directory if it doesn't exist
    - `<lecture-name>` is the PDF filename without `.pdf`
 4. **Serve via local HTTP server** and give the user a clickable link:
-   - Check if a server is already running on port **8109**: `lsof -ti:8109`
+   - Check if a server is already running on port **8109**: use `lsof -ti:8109` on macOS/Linux, or `ss -tlnp | grep 8109` as a fallback if `lsof` is not available
    - If not running, start one in the background:
      ```bash
      cd COURSE_DIR/teach-back && python3 -m http.server 8109 &
@@ -300,7 +300,10 @@ If the user accepts:
    cd COURSE_DIR/cheatsheets/per-lecture && pdflatex -interaction=nonstopmode <name>-cheatsheet.tex
    ```
    - First check if `pdflatex` is available: `which pdflatex`
-   - If not installed, warn the user: "pdflatex is not installed. The .tex file has been saved — you can compile it manually or install texlive: `sudo apt-get install texlive-latex-base texlive-latex-extra texlive-fonts-recommended texlive-science`"
+   - If not installed, warn the user: "pdflatex is not installed. The .tex file has been saved — you can compile it manually or upload it to Overleaf. To install locally:
+     - **Ubuntu/Debian:** `sudo apt-get install texlive-latex-base texlive-latex-extra texlive-fonts-recommended texlive-science`
+     - **macOS:** `brew install --cask mactex-no-gui`
+     - **Windows (WSL):** `sudo apt-get install texlive-latex-base texlive-latex-extra texlive-fonts-recommended texlive-science`"
    - If compilation fails, show the error and ask: "LaTeX compilation had errors. Want me to try to fix them?"
    - Clean up auxiliary files: `rm -f <name>-cheatsheet.aux <name>-cheatsheet.log`
 
