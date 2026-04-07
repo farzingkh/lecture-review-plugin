@@ -1,0 +1,12 @@
+# Generated output (users should not commit these)
+*.aux
+*.log
+*.pdf
+*.synctex.gz
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# State files (per-user)
+.lecture-review-state.json

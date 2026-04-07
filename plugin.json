@@ -1,0 +1,11 @@
+{
+  "name": "lecture-review",
+  "version": "1.0.0",
+  "description": "Review lecture PDFs with interactive teach-back companions, quizzes, and LaTeX cheat sheet generation for exam prep.",
+  "skills": [
+    {
+      "name": "lecture-review",
+      "path": "skills/lecture-review/SKILL.md"
+    }
+  ]
+}

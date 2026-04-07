@@ -1,0 +1,40 @@
+{
+  "reviewed": ["lecture01.pdf", "lecture02.pdf"],
+  "cheatsheets": {
+    "lecture01.pdf": "cheatsheets/per-lecture/lecture01-cheatsheet.tex",
+    "lecture02.pdf": "cheatsheets/per-lecture/lecture02-cheatsheet.tex"
+  },
+  "preferences": {
+    "columns": 2,
+    "font_size": "9pt",
+    "margins": "0.75in"
+  },
+  "quiz_scores": {
+    "lecture01.pdf": {
+      "attempts": [
+        {
+          "date": "2026-03-10",
+          "score": 7,
+          "total": 10,
+          "breakdown": {
+            "warmup": 3,
+            "application": 2,
+            "analysis": 1,
+            "synthesis": 1
+          }
+        },
+        {
+          "date": "2026-03-15",
+          "score": 9,
+          "total": 10,
+          "breakdown": {
+            "warmup": 3,
+            "application": 3,
+            "analysis": 2,
+            "synthesis": 1
+          }
+        }
+      ]
+    }
+  }
+}

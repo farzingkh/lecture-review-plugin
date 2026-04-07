@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LECTURE_TITLE — Teach-Back Companion</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '$', right: '$', display: false}
+      ]
+    });"></script>
+  <style>
+    :root {
+      --bg: #1a1a2e;
+      --surface: #16213e;
+      --card: #0f3460;
+      --accent: #e94560;
+      --text: #eee;
+      --text-muted: #a0a0b8;
+      --border: #2a2a4a;
+      --highlight: #533483;
+      --success: #4ecca3;
+      --warning: #f0c040;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      padding: 2rem;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      padding: 2rem 0;
+      border-bottom: 2px solid var(--accent);
+      margin-bottom: 2rem;
+    }
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), #ff6b8a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    header .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 0.5rem;
+    }
+    section {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 1.5rem 2rem;
+      margin-bottom: 1.5rem;
+      border-left: 4px solid var(--accent);
+    }
+    section h2 {
+      color: var(--accent);
+      font-size: 1.4rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    section h3 {
+      color: var(--success);
+      font-size: 1.1rem;
+      margin: 1rem 0 0.5rem;
+    }
+    p { margin-bottom: 0.8rem; }
+    ul, ol {
+      margin: 0.5rem 0 1rem 1.5rem;
+    }
+    li { margin-bottom: 0.4rem; }
+    .equation-block {
+      background: var(--card);
+      border-radius: 8px;
+      padding: 1rem 1.5rem;
+      margin: 1rem 0;
+      text-align: center;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .equation-block .label {
+      display: block;
+      text-align: right;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      margin-top: 0.5rem;
+    }
+    .key-insight {
+      background: linear-gradient(135deg, var(--highlight), var(--card));
+      border-radius: 8px;
+      padding: 1rem 1.5rem;
+      margin: 1rem 0;
+      border-left: 4px solid var(--warning);
+    }
+    .key-insight::before {
+      content: "Key Insight";
+      display: block;
+      font-weight: 700;
+      color: var(--warning);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.5rem;
+    }
+    .deep-dive {
+      background: linear-gradient(135deg, var(--highlight), var(--card));
+      border-radius: 8px;
+      padding: 1rem 1.5rem;
+      margin: 1rem 0;
+      border-left: 4px solid var(--warning);
+      border: 1px solid var(--warning);
+    }
+    .deep-dive .deep-dive-label {
+      display: block;
+      font-weight: 700;
+      color: var(--warning);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.5rem;
+    }
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.95rem;
+    }
+    .comparison-table th {
+      background: var(--card);
+      color: var(--accent);
+      padding: 0.6rem 1rem;
+      text-align: left;
+      border-bottom: 2px solid var(--accent);
+    }
+    .comparison-table td {
+      padding: 0.5rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .comparison-table tr:hover td {
+      background: rgba(233, 69, 96, 0.05);
+    }
+    .diagram {
+      background: var(--card);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1rem 0;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .diagram svg {
+      max-width: 100%;
+      height: auto;
+    }
+    .diagram .caption {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-top: 0.75rem;
+    }
+    .connection {
+      background: var(--card);
+      border-radius: 8px;
+      padding: 1rem 1.5rem;
+      margin: 1rem 0;
+      border-left: 4px solid var(--success);
+    }
+    .connection::before {
+      content: "Connection to Previous Lectures";
+      display: block;
+      font-weight: 700;
+      color: var(--success);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.5rem;
+    }
+    code {
+      background: var(--card);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.9em;
+      color: var(--success);
+    }
+    strong { color: #fff; }
+    .katex { font-size: 1.15em; }
+    .katex-display { margin: 0.5rem 0; }
+    footer {
+      text-align: center;
+      padding: 1.5rem 0;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>LECTURE_TITLE</h1>
+    <div class="subtitle">Teach-Back Companion</div>
+  </header>
+
+  <!-- CONTENT_PLACEHOLDER -->
+  <!-- Replace with section blocks containing the teach-back content -->
+  <!-- Use the following building blocks: -->
+  <!--
+    <section>
+      <h2>Section Title</h2>
+      <p>Explanation text with inline math like $x^2$.</p>
+      <div class="equation-block">
+        $$\text{Display equation here}$$
+        <span class="label">Equation Name</span>
+      </div>
+      <div class="key-insight">
+        Important concept the student should remember.
+      </div>
+      <div class="diagram">
+        <svg>...</svg>
+        <div class="caption">Diagram description</div>
+      </div>
+      <div class="connection">
+        How this relates to material from other lectures.
+      </div>
+    </section>
+  -->
+
+  <footer>
+    Generated by Lecture Review Plugin &mdash; Claude Code
+  </footer>
+</body>
+</html>
