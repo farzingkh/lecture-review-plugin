@@ -101,20 +101,35 @@ If the argument is ambiguous, ask the user what they meant.
 
 **Why parallel generation:** For large lectures, the combined extracted content + full HTML output can exceed context limits. To solve this, generate each HTML section independently via parallel subagents, then assemble the final file.
 
-##### Phase 1: Create a Section Plan
+##### Phase 1: Create a Learning Plan
 
-1. Review the extracted content from step 2a and create a **section plan** — a list of 4-8 major sections that will become `<section>` blocks in the HTML. Each section entry should include:
+This is a two-step process: first create the plan, then review it as a learner.
+
+**Step 1 — Draft the learning plan.** Review the extracted content from step 2a and create a **learning plan** — a list of 4-8 major sections that will become `<section>` blocks in the HTML. For each section, include:
    - **Section title** (the `<h2>` text) — use narrative, question-based titles that tell a story (e.g., "The Problem — Why Do We Need All This?" rather than "Introduction")
    - **Topics covered** — bullet list of concepts, formulas, and ideas that belong in this section
    - **Content summary** — the key extracted content relevant to this section (include exact formulas, definitions, and specifics — enough that a subagent can write thorough HTML without needing the original PDF)
-   - **Intuition guidance** — for each hard concept, suggest a specific real-world analogy or concrete example the subagent should use (e.g., "explain KL divergence with a surprise analogy", "walk through the reparameterization trick with actual numbers μ=2.3, σ=0.5, ε=0.7")
-   - **Section type hints** — note if this section should include diagrams, comparison tables, connection blocks, deep dives, etc. **For any architectural or flow-based concept** (e.g., RNN unrolled over time, encoder-decoder pipeline, BPTT gradient flow, AE vs VAE bottleneck), explicitly note "include SVG diagram" and describe what it should show. Diagrams are especially valuable for: network architectures, data flow through time, comparing two structures side-by-side, and illustrating processes that have spatial/directional meaning.
+   - **Section type hints** — note if this section should include diagrams, comparison tables, connection blocks, etc. Only request SVG diagrams when the concept is spatial, architectural, or flow-based and would be significantly harder to grasp from text alone. When requesting a diagram, describe exactly what it should show.
 
-2. Also plan a **final section** for "Connections & Practical Takeaways" that ties the lecture to prior material and highlights implementation tips.
+Also plan a **final section** for "Connections & Practical Takeaways" that ties the lecture to prior material and highlights implementation tips.
 
-**Important:** The section plan is your handoff document. Each subagent will ONLY see its own section's plan entry — not the full extracted content. So be specific and thorough in the content summary. Include exact formulas with variable names, key definitions verbatim, and enough context for the subagent to write a complete section. **Include intuition guidance** — the subagent should write as if explaining to a smart person encountering this material for the first time, using analogies and concrete examples before formulas.
+**CRITICAL — SCOPE DISCIPLINE:** The learning plan must ONLY include topics that appear in the extracted lecture content. Do NOT add topics, models, comparisons, or concepts that the lecture does not cover. The teach-back is a faithful companion to THIS lecture — not a general textbook on the subject.
 
-**CRITICAL — SCOPE DISCIPLINE:** The section plan must ONLY include topics that appear in the extracted lecture content. Do NOT add topics, models, comparisons, or concepts that the lecture does not cover. If the lecture doesn't mention diffusion models, don't plan a section comparing to diffusion models. If the lecture doesn't discuss posterior collapse, don't include it. The teach-back is a faithful companion to THIS lecture — not a general textbook on the subject.
+**Step 2 — Review the plan as a first-time learner.** Now go back through the plan and adopt the mindset of someone encountering this material for the very first time. For each section and each concept within it, reason through:
+
+1. **"What would confuse me here?"** — Identify the specific points where a learner would get stuck. These are the spots that need deep dives, worked examples, or analogies.
+2. **"What kind of help would actually work?"** — For each hard concept, decide which tool is best:
+   - A **worked numerical example** (best when the math itself is the hard part — plug in real numbers and walk through step by step)
+   - A **deep dive** (best for non-intuitive concepts, common misconceptions, or "why does this work?" questions)
+   - An **analogy** (best only when it maps cleanly to the concept — a forced analogy is worse than none)
+   - **Nothing extra** (the concept is straightforward enough that a clear explanation suffices)
+3. **"What would I skip or skim?"** — Identify parts that are over-explained or padded. Mark these for concise treatment.
+
+Add the results as an **intuition guidance** field to each section in the plan:
+   - For hard concepts: specify exactly what kind of help to include and what it should cover (e.g., "deep dive on why f_t and i_t are independent — the key insight is the four combinations; include a worked example with f_t=0.1, i_t=0.9 vs f_t=0.9, i_t=0.9")
+   - For straightforward concepts: mark as "no extra intuition needed"
+
+**Important:** The learning plan is your handoff document. Each subagent will ONLY see its own section's plan entry — not the full extracted content. So be specific and thorough in the content summary. Include exact formulas with variable names, key definitions verbatim, and enough context for the subagent to write a complete section. The intuition guidance tells the subagent exactly where to invest depth and where to keep things concise.
 
 ##### Phase 2: Launch Parallel Section Subagents
 
@@ -139,14 +154,15 @@ Each subagent's prompt should include:
 
   **CRITICAL — STAY IN SCOPE:** Only explain concepts, formulas, and examples that are explicitly covered in the lecture content summary provided to you. Do NOT introduce topics, theorems, models, or comparisons that are not in the lecture notes. If the lecture doesn't mention GANs, don't discuss GANs. If the lecture doesn't derive a formula, don't derive it. The teach-back should be a faithful, intuitive explanation of WHAT THE LECTURE ACTUALLY COVERS — not a broader textbook treatment. Analogies and examples are encouraged to build intuition, but they must serve concepts that are IN the lecture.
 
-  **CRITICAL — INTUITION-FIRST APPROACH:** Write as if explaining to a smart person who has never seen this material before. The student finds dense mathematical presentations hard to follow. Every concept must be built up with INTUITION BEFORE FORMULAS:
+  **CRITICAL — INTUITION-FIRST APPROACH:** Write as if explaining to a smart person who has never seen this material before. The student finds dense mathematical presentations hard to follow. Build up concepts with intuition before formulas:
 
-  1. **Start each concept with a real-world analogy or concrete example** before showing any math. For example: explain Bayes' rule with a thermometer story, explain MCMC with a mountain-in-fog analogy, explain the reparameterization trick with a dice analogy.
+  1. **For genuinely hard or non-intuitive concepts, start with a real-world analogy or concrete example** before showing any math. But do NOT force analogies onto straightforward concepts — if a concept is self-explanatory or the analogy would be a stretch, just explain it directly. Quality over quantity.
   2. **Walk through formulas step by step.** For every equation, explain WHAT each symbol means, WHY each term is there, and WHAT WOULD HAPPEN if you removed it. Don't just show a formula — unpack it.
-  3. **Include concrete numerical examples.** After showing a formula, plug in actual numbers and walk through the computation. e.g., 'If μ=2.3, σ=0.5, and we sample ε=0.7, then z = 2.3 + 0.5×0.7 = 2.65.'
-  4. **Use everyday analogies liberally.** Dictionary vs color wheel, neighborhoods vs addresses, rubber band vs constant-force motor, etc. Each hard concept should have at least one analogy.
+  3. **Include concrete numerical examples where they clarify.** After showing a formula, plug in actual numbers and walk through the computation when it helps understanding. e.g., 'If μ=2.3, σ=0.5, and we sample ε=0.7, then z = 2.3 + 0.5×0.7 = 2.65.'
+  4. **Use analogies selectively, not liberally.** Only use an analogy when it genuinely illuminates the concept. A forced or imprecise analogy can confuse more than it helps. Ask: "Does this analogy make the concept clearer, or am I just adding words?" If the latter, skip it.
   5. **Build a narrative arc.** Each section should tell a STORY — start with a problem or question, develop the solution step by step, and end with a payoff or insight.
   6. **Include inline SVG diagrams** wherever a visual would genuinely aid understanding — especially for architectures (e.g., RNN unrolled, encoder-decoder, FFNN layers), data flow (e.g., how hidden state passes through time), and comparisons (e.g., AE vs VAE bottleneck). Use the diagram block: `<div class=\"diagram\"><svg>...</svg><div class=\"caption\">...</div></div>` with colors #e94560 (accent), #4ecca3 (green), #f0c040 (yellow), #eee (text), #0f3460 (card bg). Don't force diagrams where text suffices, but DO add them for spatial/architectural concepts that are hard to grasp from text alone.
+  7. **After writing, review each analogy and example.** Remove or adjust any that feel forced, redundant, or don't actually make the concept clearer. If the concept is already well-explained without the analogy, cut it.
 
   **For concepts that are particularly important for exams, non-intuitive, or commonly misunderstood, add Deep Dive blocks** using this HTML pattern:
   ```html
@@ -155,7 +171,11 @@ Each subagent's prompt should include:
     <p>Extended explanation with analogies, concrete examples, alternative formulations, or intuition-building content...</p>
   </div>
   ```
-  Deep Dives should go beyond the surface explanation and include things like: rewriting a formula in a more intuitive form, concrete numerical examples with actual numbers plugged in, physical/real-world analogies, common misconceptions and why they're wrong, or connections to other concepts. Aim for 2-4 Deep Dives per section, focusing on the hardest and most exam-relevant material. Output ONLY the raw HTML — no markdown fences, no explanation, just the `<section>` block."
+  Deep Dives should go beyond the surface explanation and include things like: rewriting a formula in a more intuitive form, concrete numerical examples with actual numbers plugged in, physical/real-world analogies, common misconceptions and why they're wrong, or connections to other concepts. Aim for 2-4 Deep Dives per section, focusing on the hardest and most exam-relevant material.
+
+  **CRITICAL — DIAGRAM QUALITY:** Only include SVG diagrams when the concept genuinely requires visual representation (architectures, data flow, spatial relationships). Do NOT create diagrams just to fill space. Every diagram must be logically correct — labels must match the formulas, arrows must point in the right direction, and the visual must accurately represent the concept. If you are not confident a diagram will be correct and helpful, omit it.
+
+  Output ONLY the raw HTML — no markdown fences, no explanation, just the `<section>` block."
 
 ##### Phase 3: Assemble the Final HTML
 
@@ -163,7 +183,20 @@ Each subagent's prompt should include:
 2. **Replace placeholders:**
    - `LECTURE_TITLE` with the human-readable lecture name
    - `<!-- CONTENT_PLACEHOLDER -->` and the comment block below it with all the section HTML blocks concatenated in order (as returned by the subagents)
-3. **Write the file** to `COURSE_DIR/teach-back/<lecture-name>.html`
+3. **Review the assembled content as a first-time learner.** Before writing the file, read through the concatenated sections and adopt the mindset of someone encountering this material for the first time. For each section, ask yourself:
+   - "If I had never seen this concept before, would this explanation actually make it click?"
+   - "Where would I get confused or lost? Is there a gap in the reasoning?"
+   - "Does this deep dive actually deepen my understanding, or is it just more words?"
+   - "Does this analogy genuinely help me grasp the idea, or is it a stretch that adds confusion?"
+   - "Is this numerical example illuminating, or is it just plugging in numbers mechanically?"
+   - "Does this diagram help me see something I couldn't understand from text alone?"
+
+   Based on this review:
+   - **Add** deep dives, worked examples, or analogies where a first-time learner would genuinely struggle without them
+   - **Remove** analogies that don't clarify, numerical examples that don't illuminate, and deep dives that just restate what's already said
+   - **Verify SVG diagrams are necessary** — remove any that don't add understanding beyond the text
+   - **Check diagram correctness** — verify labels match formulas, arrows point correctly, and visuals accurately represent concepts. Fix or remove misleading diagrams.
+4. **Write the file** to `COURSE_DIR/teach-back/<lecture-name>.html`
    - Create the `teach-back/` directory if it doesn't exist
    - `<lecture-name>` is the PDF filename without `.pdf`
 4. **Serve via local HTTP server** and give the user a clickable link:
